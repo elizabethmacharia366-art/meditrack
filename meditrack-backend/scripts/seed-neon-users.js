@@ -18,6 +18,12 @@ const users = [
   for (const [name, email, role, userPassword] of users) {
     let user = await User.findOne({ email });
     if (!user) user = new User({ name, email, role, password: userPassword, provider: 'email' });
+    else {
+      // Make this script idempotent for demos: re-running it restores the
+      // documented password even when the account was seeded before.
+      user.name = name;
+      user.password = userPassword;
+    }
     user.status = 'approved'; user.emailVerified = true;
     await user.save();
   }
