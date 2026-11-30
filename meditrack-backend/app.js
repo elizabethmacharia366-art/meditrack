@@ -17,7 +17,9 @@ const adminRoutes = require('./routes/adminRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 
 const app = express();
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+// Keep local development working, while allowing the published frontend even
+// before a CORS_ORIGIN environment variable has been configured in Vercel.
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173,https://meditrack-2.vercel.app')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
