@@ -26,13 +26,21 @@ const Invite = require('../models/Invite');
 
 const MONGO_URI = process.env.MONGO_URI;
 const DB_NAME = process.env.MONGO_DB || 'meditrack';
-const ADMIN_SECRET = process.env.ADMIN_SECRET || '106276';
+const ADMIN_SECRET = process.env.SEED_ADMIN_PASSWORD || process.env.ADMIN_SECRET;
 
 const log = (...args) => console.log('[seed]', ...args);
 
 async function run() {
   if (!MONGO_URI) {
     console.error('MONGO_URI is required to seed.');
+    process.exit(1);
+  }
+  if (!ADMIN_SECRET) {
+    console.error('ADMIN_SECRET or SEED_ADMIN_PASSWORD is required to seed.');
+    process.exit(1);
+  }
+  if (process.env.RESET_SEED !== 'true') {
+    console.error('Refusing to erase data. Use `npm run seed:users` for safe demo accounts, or set RESET_SEED=true to recreate all sample data.');
     process.exit(1);
   }
 
