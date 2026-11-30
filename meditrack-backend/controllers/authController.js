@@ -211,9 +211,7 @@ exports.login = async (req, res, next) => {
     const { email, password, provider = 'email', role } = req.body;
     if (!email) return res.status(400).json({ error: 'Email is required' });
 
-    const user = await User.findOne({ email: email.toLowerCase().trim(), provider }).select(
-      '+password',
-    );
+    const user = await User.findOne({ email: email.toLowerCase().trim(), provider });
     if (!user) return res.status(401).json({ error: 'Invalid credentials' });
     if (role && role !== user.role) {
       return res.status(403).json({ error: `This account is registered as ${user.role}.` });
@@ -246,7 +244,7 @@ exports.adminLogin = async (req, res, next) => {
       email: email.toLowerCase().trim(),
       role: 'admin',
       provider: 'email',
-    }).select('+password');
+    });
     if (!user) return res.status(401).json({ error: 'Invalid admin credentials' });
 
     const ok = await user.comparePassword(password);

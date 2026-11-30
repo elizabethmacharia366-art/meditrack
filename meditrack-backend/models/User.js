@@ -1,3 +1,5 @@
+module.exports = require('./neonUser');
+/*
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
@@ -77,4 +79,4 @@ userSchema.methods.toSafeJSON = function () {
   };
 };
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = mongoose.model('User', userSchema); */
