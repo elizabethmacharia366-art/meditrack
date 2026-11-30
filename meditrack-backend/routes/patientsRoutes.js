@@ -22,6 +22,7 @@ router.use(requireAuth);
  *       404: { $ref: '#/components/responses/NotFound' }
  */
 router.get('/me', requireRole('patient'), controller.getMyPatient);
+router.get('/me/labs', requireRole('patient'), controller.getMyLabResults);
 
 /**
  * @openapi
@@ -54,6 +55,27 @@ router.get('/me', requireRole('patient'), controller.getMyPatient);
  */
 router.get('/', requireRole('admin', 'doctor'), controller.getPatients);
 router.post('/', requireRole('admin'), controller.createPatient);
+
+/**
+ * @openapi
+ * /api/patients/{id}/history:
+ *   get:
+ *     tags: [Patients]
+ *     summary: Get a patient's appointment & prescription history (self, treating doctor, or admin)
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Patient with related appointments and prescriptions
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+router.get('/:id/labs', controller.getPatientLabResults);
+router.post('/:id/labs', requireRole('doctor', 'admin'), controller.createLabResult);
+router.get('/:id/history', controller.getPatientHistory);
 
 /**
  * @openapi

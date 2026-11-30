@@ -13,10 +13,24 @@ const appointmentsRoutes = require('./routes/appointmentsRoutes');
 const prescriptionsRoutes = require('./routes/prescriptionsRoutes');
 const hospitalsRoutes = require('./routes/hospitalsRoutes');
 const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const taskRoutes = require('./routes/taskRoutes');
 
 const app = express();
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-app.use(cors());
+// Browser clients must come from an explicitly configured frontend origin.
+// Requests without an Origin header (health checks, server-to-server calls)
+// are intentionally allowed.
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(null, false);
+  },
+}));
 app.use(express.json());
 
 if (process.env.NODE_ENV !== 'test') {
@@ -36,6 +50,8 @@ app.use('/api/appointments', appointmentsRoutes);
 app.use('/api/prescriptions', prescriptionsRoutes);
 app.use('/api/hospitals', hospitalsRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 fallback for unknown API routes
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Route not found' }));

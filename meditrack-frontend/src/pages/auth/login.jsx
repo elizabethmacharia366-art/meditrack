@@ -1,13 +1,28 @@
-import React, { useContext, useState } from "react";
-import { AuthContext } from "../../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { AuthContext } from "../../context/authcontext";
+import { getRoleHomePath } from "../../utils/roleRoutes";
 
 export default function Login() {
-  const { login } = useContext(AuthContext);
-  const [formData, setFormData] = useState({ email: "", password: "", role: "" });
+  const { login, logout } = useContext(AuthContext);
+  const location = useLocation();
+  const [formData, setFormData] = useState({
+    email: location.state?.email || "",
+    password: "",
+    role: location.state?.role || "",
+  });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState(location.state?.info || "");
+  const [infoKind, setInfoKind] = useState(location.state?.infoKind || "success");
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    logout();
+    // Clear any previous role session before a new login attempt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -16,6 +31,7 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setInfo("");
     if (!formData.email || !formData.password || !formData.role) {
       setError("Email, password and role are required.");
       return;
@@ -23,10 +39,17 @@ export default function Login() {
     try {
       setSubmitting(true);
       const u = await login(formData);
-      navigate(`/${u.role}`);
+      sessionStorage.setItem("greet", "back");
+      navigate(getRoleHomePath(u.role), { replace: true });
     } catch (err) {
-      setError(err.response?.data?.error || "Login failed");
-    } finally {
+      const data = err.response?.data;
+      if (data?.status === "pending") {
+        setInfo(data.error || "Your account is awaiting admin approval.");
+        setInfoKind("pending");
+        setError("");
+      } else {
+        setError(data?.error || err.message || "Login failed");
+      }
       setSubmitting(false);
     }
   };
@@ -51,14 +74,23 @@ export default function Login() {
 
           <div>
             <label className="block mb-2 font-medium text-gray-700">Password</label>
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter your password"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full border rounded-lg px-4 py-2 pr-20 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter your password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-2 flex items-center px-3 text-sm font-medium text-gray-600 hover:text-gray-800"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           <div>
@@ -72,12 +104,26 @@ export default function Login() {
               <option value="">Select role</option>
               <option value="admin">Admin</option>
               <option value="doctor">Doctor</option>
+              <option value="nurse">Nurse</option>
+              <option value="technician">Technician</option>
               <option value="patient">Patient</option>
             </select>
           </div>
 
+          {info && (
+            <div
+              className={
+                "text-sm rounded p-3 border " +
+                (infoKind === "pending"
+                  ? "bg-yellow-50 border-yellow-200 text-yellow-800"
+                  : "bg-green-50 border-green-200 text-green-700")
+              }
+            >
+              {info}
+            </div>
+          )}
           {error && (
-            <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded p-2">
+            <div className="text-sm rounded p-3 border bg-red-50 border-red-200 text-red-600">
               {error}
             </div>
           )}

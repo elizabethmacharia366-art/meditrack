@@ -1,6 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { register, login, adminLogin, me } = require('../controllers/authController');
+const {
+  register,
+  login,
+  adminLogin,
+  me,
+  updateMe,
+  verifyEmail,
+  resendVerification,
+} = require('../controllers/authController');
 const { requireAuth } = require('../middleware/auth');
 
 /**
@@ -8,7 +16,7 @@ const { requireAuth } = require('../middleware/auth');
  * /api/auth/register:
  *   post:
  *     tags: [Auth]
- *     summary: Register a new patient or doctor
+ *     summary: Register a patient, doctor, or hospital
  *     security: []
  *     requestBody:
  *       required: true
@@ -54,7 +62,7 @@ router.post('/login', login);
  * /api/auth/admin-login:
  *   post:
  *     tags: [Auth]
- *     summary: Admin login using the shared admin secret
+ *     summary: Admin login for an existing admin account
  *     security: []
  *     requestBody:
  *       required: true
@@ -84,5 +92,11 @@ router.post('/admin-login', adminLogin);
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
 router.get('/me', requireAuth, me);
+router.put('/me', requireAuth, updateMe);
+
+// Email verification
+router.get('/verify-email', verifyEmail);
+router.post('/verify-email', verifyEmail);
+router.post('/resend-verification', resendVerification);
 
 module.exports = router;
