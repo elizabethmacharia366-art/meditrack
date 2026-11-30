@@ -1,4 +1,11 @@
-const { Pool } = require('@neondatabase/serverless');
+const { Pool, neonConfig } = require('@neondatabase/serverless');
+
+// Node.js does not provide a browser WebSocket global. The Neon driver uses a
+// WebSocket transport for Pool connections, so provide the Node implementation
+// for local scripts as well as Vercel's Node runtime.
+if (typeof WebSocket === 'undefined') {
+  neonConfig.webSocketConstructor = require('ws');
+}
 
 // Cache the connection across serverless invocations (Vercel reuses the
 // Node.js process between requests when warm). Without this cache every
